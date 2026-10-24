@@ -1,0 +1,63 @@
+/* Theme surfaces retain natural tile artwork and the existing board geometry. */
+:root{color-scheme:light}
+.theme-toggle{width:30px;height:30px;padding:5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.theme-toggle svg{width:17px;height:17px;flex-shrink:0;pointer-events:none}
+html[data-theme=dark]{color-scheme:dark;color:#dce8df;background:#111a16;--muted:#a4b5a9;--line:#34473c;--accent:#83d2b2;--dark-panel:#19271f;--dark-raised:#23362b;--dark-ink:#dce8df;--dark-soft:#b0c4b4;--dark-accent:#9bdfc0}
+html[data-theme=dark] button{background:#23362b;border-color:#455f4d;color:var(--dark-ink)}
+html[data-theme=dark] button:hover:not(:disabled){background:#304b3a;border-color:#8bb499}
+html[data-theme=dark] .quiet{background:transparent;border-color:transparent}
+html[data-theme=dark] .primary{background:#307c60;border-color:#4d9b79;color:#fff}
+html[data-theme=dark] .primary:hover:not(:disabled){background:#3c916f;border-color:#7cbf9b}
+html[data-theme=dark] :is(button,input,select):focus-visible{outline-color:#edc783}
+html[data-theme=dark] header{background:#152019}
+html[data-theme=dark] .brand-icon{background:#23362b;border-color:#50634f;box-shadow:0 3px 0 #0c1510}
+html[data-theme=dark] .table-area{background:radial-gradient(ellipse at center,#1c2d23,#111a16 85%)}
+html[data-theme=dark] .table{background:radial-gradient(ellipse at center,#213e2d,#172c21);border-color:#3e5947;box-shadow:inset 0 0 75px #07150d50}
+html[data-theme=dark] .board-world::before{border-color:#b3d6b51c}
+html[data-theme=dark] .board-center{background:#293e30;border-color:#54795a;box-shadow:0 2px 15px #07130b40}
+html[data-theme=dark] :is(.board-counters,.board-remaining,.board-dora-label,.board-mode){color:#b5c8b8}
+html[data-theme=dark] .board-remaining b{color:#b6e5bf}
+html[data-theme=dark] .wind-badge{background:#24392b;border-color:#68876a;color:#c0d6bf}
+html[data-theme=dark] .board-seat-label.active .wind-badge{background:#8dccaa;border-color:#b4e6c4;color:#122b1d;box-shadow:0 0 0 4px #8dccaa22}
+html[data-theme=dark] .river-slot.is-latest{outline-color:#d3ba71}
+html[data-theme=dark] .board-hand .tile-back{background:linear-gradient(180deg,#778d6e,#4e6957);border-color:#a0b08b;box-shadow:0 2px 0 #0b2014}
+html[data-theme=dark] .sidebar{background:#16221b}
+html[data-theme=dark] .hand-zone{background:#18251d}
+html[data-theme=dark] :is(.eyebrow,.hand-info,.hint-inline,.events,.field label,.setup-bottom,.lobby-foot,.options-summary,.setup-card details,.review-counter,.timeline-note,.compact-subtitle,.check-setting){color:var(--dark-soft)}
+html[data-theme=dark] :is(.hand-info strong,.status-line,.events div:last-child,.speed-control select,.advice-result,.yaku-guide summary){color:var(--dark-accent)}
+html[data-theme=dark] :is(.setup-card,.modal){background:var(--dark-panel);box-shadow:0 20px 60px #0005}
+html[data-theme=dark] .lobby-copy>p{color:var(--muted)}
+html[data-theme=dark] .pill{color:#a9e6c8;border-color:#668775}
+html[data-theme=dark] :is(.field input,.field select,.language-select,.review-side select){background:#203428;color:var(--dark-ink);border-color:#48614f}
+html[data-theme=dark] .field input::placeholder{color:#a0b3a2}
+html[data-theme=dark] .modal-backdrop{background:#050d09ab}
+html[data-theme=dark] .modal-close{background:transparent;border-color:transparent}
+html[data-theme=dark] :is(.formula,.result-mini,.decision-selected,.review-tag){background:#253b2b;color:#c0d6bf}
+html[data-theme=dark] :is(.rules-text,.modal ul){color:#bdcebe}
+html[data-theme=dark] .rules-text a{color:var(--dark-accent)}
+html[data-theme=dark] :is(.score-row small,.rules-table td:first-child,.rules-table th,.analysis-table th){color:#b0c4b4}
+html[data-theme=dark] .score-row{border-color:var(--line)}
+html[data-theme=dark] .score-total{border-top-color:#809a7e}
+html[data-theme=dark] .yaku-romaji{color:#a5dfb6!important}
+html[data-theme=dark] .gain{color:#8ed4a6}
+html[data-theme=dark] .loss{color:#f3ac91}
+html[data-theme=dark] .kbd{color:#bed1bf;border-color:#607760}
+html[data-theme=dark] .error-box{background:#482c24;color:#ffcfb9;border-color:#a57557}
+html[data-theme=dark] #toast{background:#314e3c;color:#ecf6eb;border:1px solid #67876c}
+html[data-theme=dark] :is(.yaku-guide-context,.yaku-guide-label,.yaku-guide-reason,.yaku-guide-empty,.yaku-guide-footnote){color:#b0c4b4}
+html[data-theme=dark] .yaku-guide-line b{color:#b5cdb1}
+html[data-theme=dark] .yaku-guide .is-held .yaku-guide-line{color:#9ee0b4}
+html[data-theme=dark] .yaku-guide-row{background:transparent;border-bottom-color:var(--line)}
+html[data-theme=dark] .yaku-guide-row:hover:not(:disabled){background:#263f2d}
+html[data-theme=dark] .yaku-guide-bonus{color:#dec387}
+html[data-theme=dark] .yaku-guide-warning{color:#efba88}
+html[data-theme=dark] .board-actions{background:#1b3022}
+html[data-theme=dark] .board-actions .ai-advised{outline-color:#edc783}
+/* Tiles keep a pale face so suit symbols and red fives remain distinguishable. */
+html[data-theme=dark] .hand .tile{background:#f2f0e5;border-color:#cbcdbd;box-shadow:0 3px 0 #71836d;filter:drop-shadow(0 3px 2px #0005)}
+html[data-theme=dark] .hand .tile:hover:not(:disabled){background:#fffdf3}
+html[data-theme=dark] .hand .tile.selected{outline-color:#a0e0b5;box-shadow:0 3px 0 #92bd93}
+html[data-theme=dark] .hand .tile.unavailable{opacity:.48}
+@media(max-width:1100px){.top-actions{gap:2px}.theme-toggle{width:28px;height:28px}.top-actions .theme-toggle{padding:4px}}
+
+.reference-url{color:#347258}html[data-theme=dark] .reference-url{color:var(--dark-accent)}

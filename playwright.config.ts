@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'tests/ui',timeout:180000,workers:1,reporter:'list',use:{headless:true,viewport:{width:1440,height:900},launchOptions:{executablePath:process.env.RIICHI_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-sandbox']}}});
