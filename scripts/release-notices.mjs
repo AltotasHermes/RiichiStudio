@@ -1,0 +1,12 @@
+import {cp,mkdir,copyFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'release','Notices');
+await mkdir(out,{recursive:true});
+await copyFile(path.join(root,'LICENSE'),path.join(out,'Riichi-Studio-LICENSE.txt'));
+await copyFile(path.join(root,'public','tiles','LICENSE.md'),path.join(out,'Tile-LICENSE.md'));
+await copyFile(path.join(root,'THIRD-PARTY-NOTICES.md'),path.join(out,'THIRD-PARTY-NOTICES.md'));
+await cp(path.join(root,'licenses'),path.join(out,'Riichi-Studio'),{recursive:true});
+await cp(path.join(root,'mikiri-runtime','resources','Licenses'),path.join(out,'Mikiri'),{recursive:true});
+await copyFile(path.join(root,'mikiri-runtime','resources','python','LICENSE.txt'),path.join(out,'Python-LICENSE.txt'));
+console.log('Distribute the Notices directory with RiichiStudio.exe.');

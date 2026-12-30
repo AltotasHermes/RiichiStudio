@@ -1,5 +1,7 @@
 import M from '@kobalab/majiang-core';
-import {Choice,Prompt,tilesOf} from './model';
+import {tilesOf} from './model';
+import type {Choice,Prompt} from './model';
+import type {PolicyDecision} from './ai-provider';
 export interface PolicyTrace {win:any[];calls:any[];kans:any[];discards:any[];}
 export const emptyTrace=():PolicyTrace=>({win:[],calls:[],kans:[],discards:[]});
 
@@ -34,14 +36,15 @@ export function recommendChoice(ai:any,prompt:Prompt,event:any,trace?:PolicyTrac
  return find('dapai',ai.select_dapai(trace?.discards));
 }
 
-export type AdviceReason='win'|'abort'|'riichi'|'kan'|'forced'|'defense'|'efficiency'|'attack'|'balance'|'call-value'|'call-route'|'pass-value'|'pass-defense'|'pass-route';
-export interface AdviceOption {choice:Choice;shanten?:number;ukeire?:number;attack?:number;danger?:number;closed?:boolean;shapeDiscard?:string;}
-export interface AdviceReport {version:1;promptId:number;choice:Choice;reason:AdviceReason;options:AdviceOption[];opensHand:boolean;keepsClosed:boolean;threat:boolean;}
+export type AdviceReason='mikiri'|'win'|'abort'|'riichi'|'kan'|'forced'|'defense'|'efficiency'|'attack'|'balance'|'call-value'|'call-route'|'pass-value'|'pass-defense'|'pass-route';
+export interface AdviceOption {choice:Choice;shanten?:number;ukeire?:number;attack?:number;danger?:number;closed?:boolean;shapeDiscard?:string;probability?:number;}
+export interface AdviceReport {version:1;promptId:number;choice:Choice;reason:AdviceReason;options:AdviceOption[];opensHand:boolean;keepsClosed:boolean;threat:boolean;engine?:'kobalab'|'mikiri';disposition?:PolicyDecision['disposition'];}
 /** Old replay v1 files omit this optional field. Ignore malformed optional evidence. */
 export function isAdviceReport(value:any):value is AdviceReport {
- const reasons=['win','abort','riichi','kan','forced','defense','efficiency','attack','balance','call-value','call-route','pass-value','pass-defense','pass-route'];
+ const reasons=['mikiri','win','abort','riichi','kan','forced','defense','efficiency','attack','balance','call-value','call-route','pass-value','pass-defense','pass-route'];
  const validChoice=(c:any)=>c&&typeof c.id==='string'&&typeof c.label==='string'&&['discard','riichi','chi','pon','kan','ron','tsumo','pass','abort'].includes(c.kind)&&c.reply&&typeof c.reply==='object'&&(c.tile===undefined||/^[mpsz]\d_?$/.test(c.tile))&&(c.meld===undefined||/^[mpsz][\d+=-]+$/.test(c.meld));
- return !!value&&value.version===1&&Number.isInteger(value.promptId)&&reasons.includes(value.reason)&&validChoice(value.choice)&&['opensHand','keepsClosed','threat'].every(k=>typeof value[k]==='boolean')&&Array.isArray(value.options)&&value.options.length>0&&value.options.length<=40&&value.options.every((o:any)=>o&&validChoice(o.choice)&&['shanten','ukeire','attack','danger'].every(k=>o[k]===undefined||typeof o[k]==='number'&&Number.isFinite(o[k]))&&(o.shapeDiscard===undefined||/^[mpsz]\d_?$/.test(o.shapeDiscard)))&&value.options.some((o:any)=>o.choice.id===value.choice.id);
+ return !!value&&value.version===1&&Number.isInteger(value.promptId)&&reasons.includes(value.reason)&&
+ (value.reason==='mikiri'?value.engine==='mikiri'&&['preferred','legal-alternative','no-action','forced'].includes(value.disposition):value.engine===undefined||value.engine==='kobalab')&&validChoice(value.choice)&&['opensHand','keepsClosed','threat'].every(k=>typeof value[k]==='boolean')&&Array.isArray(value.options)&&value.options.length>0&&value.options.length<=40&&value.options.every((o:any)=>o&&validChoice(o.choice)&&['shanten','ukeire','attack','danger'].every(k=>o[k]===undefined||typeof o[k]==='number'&&Number.isFinite(o[k]))&&(o.probability===undefined||value.engine==='mikiri'&&typeof o.probability==='number'&&Number.isFinite(o.probability)&&o.probability>=0&&o.probability<=1)&&(value.engine!=='mikiri'||o.attack===undefined&&o.danger===undefined)&&(o.shapeDiscard===undefined||/^[mpsz]\d_?$/.test(o.shapeDiscard)))&&value.options.some((o:any)=>o.choice.id===value.choice.id);
 }
 const finite=(value:unknown):number|undefined=>typeof value==='number'&&Number.isFinite(value)?value:undefined;
 const norm=(p:string)=>p.slice(0,2).replace('0','5');
@@ -59,10 +62,22 @@ function visibleCounts(ai:any){
 }
 export function explainAdvice(ai:any,prompt:Prompt,event:any):AdviceReport|undefined {
  const trace=emptyTrace(),choice=recommendChoice(ai,prompt,event,trace);if(!choice)return;
+ return buildAdvice(ai,prompt,choice,trace);
+}
+/** Native preferences and structural figures are independent evidence. No
+ * Kobalab selector or heuristic attack/danger estimate is invoked here. */
+export function explainMikiriAdvice(ai:any,prompt:Prompt,decision:PolicyDecision):AdviceReport {
+ const choice=prompt.choices.find(c=>c.id===decision.choice.id);
+ if(decision.engine!=='mikiri'||!choice)throw Error('Mikiri recommendation does not match the current prompt');
+ return buildAdvice(ai,prompt,choice,emptyTrace(),decision);
+}
+function buildAdvice(ai:any,prompt:Prompt,choice:Choice,trace:PolicyTrace,native?:PolicyDecision):AdviceReport {
  const visible=visibleCounts(ai),base=ai.shoupai,threat=ai.model.shoupai.some((s:any,l:number)=>l!==ai._menfeng&&s.lizhi);
  const shape=(h:any)=>({shanten:M.Util.xiangting(h),ukeire:M.Util.tingpai(h).reduce((n:number,p:string)=>n+Math.max(0,4-(visible[norm(p)]??0)),0)});
  const options:AdviceOption[]=prompt.choices.map(c=>{
   const result:AdviceOption={choice:c};let policy:any;
+  const probability=native?.options.find(o=>o.choice.id===c.id)?.probability;
+  if(probability!==undefined)result.probability=probability;
   if(c.kind==='ron'||c.kind==='tsumo'){result.shanten=-1;return result;}
   if(c.kind==='abort')return result;
   let h=base.clone();
@@ -77,11 +92,12 @@ export function explainAdvice(ai:any,prompt:Prompt,event:any):AdviceReport|undef
    }else Object.assign(result,shape(h));
   }else if(c.reply.gang){h.gang(c.reply.gang);Object.assign(result,shape(h));policy=trace.kans.find(i=>i.m===c.meld);}
   else{Object.assign(result,shape(h));policy=trace.calls.find(i=>i.m==='');}
-  result.closed=h.menqian;result.attack=finite(policy?.ev);result.danger=finite(policy?.weixian);return result;
+  result.closed=h.menqian;if(!native){result.attack=finite(policy?.ev);result.danger=finite(policy?.weixian);}return result;
  });
  const selected=options.find(o=>o.choice.id===choice.id)!;
  let reason:AdviceReason='balance';
- if(choice.kind==='ron'||choice.kind==='tsumo')reason='win';
+ if(native)reason='mikiri';
+ else if(choice.kind==='ron'||choice.kind==='tsumo')reason='win';
  else if(choice.kind==='abort')reason='abort';
  else if(choice.kind==='riichi')reason='riichi';
  else if(choice.kind==='kan')reason='kan';
@@ -98,5 +114,5 @@ export function explainAdvice(ai:any,prompt:Prompt,event:any):AdviceReport|undef
   else if(selected.shanten===min&&selected.ukeire===max)reason='efficiency';
   else if(selected.attack!==undefined&&trace.discards.filter(i=>finite(i.ev)!==undefined).length>1&&trace.discards.every(i=>finite(i.ev)===undefined||i.ev<=selected.attack!+1e-7))reason='attack';
  }
- return {version:1,promptId:prompt.id,choice,reason,options,opensHand:!!base.menqian&&selected.closed===false,keepsClosed:!!base.menqian&&choice.kind==='pass',threat};
+ return {version:1,promptId:prompt.id,choice,reason,options,opensHand:!!base.menqian&&selected.closed===false,keepsClosed:!!base.menqian&&choice.kind==='pass',threat,...(native?{engine:'mikiri' as const,disposition:native.disposition}:{})};
 }

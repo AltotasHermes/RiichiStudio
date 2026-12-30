@@ -10,12 +10,13 @@ A riichi mahjong efficiency trainer for Windows. Play against three bots with ad
 
 ## Сборка / Build
 
-Windows 10/11 x64. Для сборки нужен Node.js 22 или новее. Building requires Node.js 22 or later.
+Windows 10/11 x64. Для сборки нужен Node.js 22.13 или новее. Building requires Node.js 22.13 or later.
 
 ```sh
 npm ci
 npm run dist:win
 ```
+
 
 ## Лицензия / License
 

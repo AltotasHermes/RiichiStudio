@@ -1,0 +1,12 @@
+Miai Mahjong by nanomena
+https://riichi.miai.moe/
+
+Miai Riichi Viewer 0.91.build261217. Copyright (c) 2026 nanomena.
+Source code and build instructions (CPAL-1.0)
+https://github.com/nanomena/miai-riichi-viewer/tree/0.91.build261217
+Source revision 06352603f7637bce54e8e693604abb7afc4bb240
+Original visual design by nanomena (CC BY 4.0).
+Mikiri v2612 (MIT)
+https://github.com/nanomena/mikiri/tree/v2612
+Model weights (Miai Model License 1.0)
+See MODEL-LICENSE.txt. Third-party materials retain their own licenses.

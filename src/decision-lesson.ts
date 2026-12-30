@@ -1,7 +1,7 @@
-import {AdviceReport,AdviceReason} from './advice';
-import {State} from './model';
+import type {AdviceReport,AdviceReason} from './advice';
+import type {State} from './model';
 
-export type LessonTopic='development'|'value'|'defense'|'call'|'riichi'|'kan'|'win'|'forced'|'abort';
+export type LessonTopic='policy'|'development'|'value'|'defense'|'call'|'riichi'|'kan'|'win'|'forced'|'abort';
 export interface DecisionLesson {
  topic:LessonTopic;
  principle:string;
@@ -10,11 +10,15 @@ export interface DecisionLesson {
  checkpoint?:{discards:number;phase:'opening'|'middle'|'late'};
 }
 const topics:Record<AdviceReason,LessonTopic>={
- win:'win',abort:'abort',riichi:'riichi',kan:'kan',forced:'forced',defense:'defense',
+ mikiri:'policy',win:'win',abort:'abort',riichi:'riichi',kan:'kan',forced:'forced',defense:'defense',
  efficiency:'development',attack:'value',balance:'value',
  'call-value':'call','call-route':'call','pass-value':'call','pass-defense':'defense','pass-route':'call'
 };
 export const lessonText:Record<LessonTopic,{principle:string;question:string}>={
+ policy:{
+  principle:'A model preference expresses a choice among available actions. Compare the recommendation with the hand structure and the visible table.',
+  question:'What advantages and risks can you identify in this position? The model ranking alone does not explain its reasoning.'
+ },
  development:{
   principle:'Build useful shapes toward a complete hand. Ukeire measures immediate improvement; the value of the resulting hand still matters.',
   question:'Which block would you keep if the quickest route left you with a cheap hand? Check whether another discard preserves a useful improvement.'

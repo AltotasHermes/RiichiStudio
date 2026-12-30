@@ -1,6 +1,6 @@
-import {AdviceReport} from './advice';
+import type {AdviceReport} from './advice';
 import {decisionLesson} from './decision-lesson';
-import {State} from './model';
+import type {State} from './model';
 import {t,numberText} from './i18n';
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export const checkpointText={

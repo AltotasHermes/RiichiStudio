@@ -1,5 +1,6 @@
 import {t,windName,numberText} from './i18n';
-import {asset,tileName,State,Seat} from './model';
+import {asset,tileName} from './model';
+import type {State,Seat} from './model';
 export type BoardPosition='south'|'east'|'north'|'west';
 export interface MeldSlot {code:string;sideways:boolean;stacked?:string;back?:boolean;}
 export interface MeldLayout {kind:'Chi'|'Pon'|'Open kan'|'Added kan'|'Concealed kan';source:'-'|'='|'+'|null;slots:MeldSlot[];}

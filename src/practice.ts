@@ -1,5 +1,6 @@
 import M from '@kobalab/majiang-core';
-import {Choice,Replay,State,tilesOf,replayState} from './model';
+import {tilesOf,replayState} from './model';
+import type {Choice,Replay,State} from './model';
 export interface PracticeTask {decisionId:number;eventIndex:number;kind:'discard'|'call';state:State;choices:Choice[];length:'east'|'south';}
 export interface PracticeAttempt {task:PracticeTask;selected:string|null;riichi:boolean;answer:Choice|null;}
 const copy=<T>(x:T):T=>JSON.parse(JSON.stringify(x));
@@ -10,7 +11,7 @@ const choices=new Set(['discard','riichi','chi','pon','kan','ron','tsumo','pass'
  * never become part of an exercise, even if an imported snapshot contains them. */
 export function practiceTask(r:Replay,decisionId:number):PracticeTask{
  const matches=r.decisions?.filter(d=>d?.id===decisionId);if(matches?.length!==1)throw Error('This decision cannot be used for practice.');
- const d=matches[0];if(!Number.isInteger(d.eventIndex)||d.eventIndex<0||d.eventIndex>=r.events.length)throw Error('This decision cannot be used for practice.');const s=replayState(r,d.eventIndex,false),e=r.events[d.eventIndex];
+ const d=matches[0];if(d.automatic===true||!Number.isInteger(d.eventIndex)||d.eventIndex<0||d.eventIndex>=r.events.length)throw Error('This decision cannot be used for practice.');const s=replayState(r,d.eventIndex,false),boundary=r.events[d.eventIndex],e=boundary?.kaigang?r.events[d.eventIndex-1]:boundary;
  if(!Number.isInteger(d.id)||!Number.isInteger(d.eventIndex)||!['discard','call'].includes(d.kind)||!s||!Array.isArray(s.seats)||s.seats.length!==4||!Number.isInteger(s.ownWind)||!Number.isInteger(d.seat)||s.ownWind!==d.seat||s.ownWind<0||s.ownWind>3)throw Error('This decision cannot be used for practice.');
  const hand=M.Shoupai.fromString(d.hand),owned=tilesOf(hand),own=s.seats.find((p:any)=>p.id===0);
  if(!own||own.wind!==s.ownWind||JSON.stringify(own.tiles)!==JSON.stringify(owned)||!Array.isArray(d.legalChoices)||!d.legalChoices.length||d.legalChoices.length>40)throw Error('This decision cannot be used for practice.');

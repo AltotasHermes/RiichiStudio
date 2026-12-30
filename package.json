@@ -1,6 +1,6 @@
 {
   "name": "riichi-studio",
-  "version": "1.0.18",
+  "version": "1.1.0",
   "description": "Riichi mahjong efficiency trainer for Windows.",
   "main": "dist/main.cjs",
   "scripts": {
@@ -10,8 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:ui": "playwright test",
-    "dist:win": "npm run build && electron-builder --win portable --x64",
-    "serve": "node scripts/serve.mjs"
+    "dist:win": "npm run verify:mikiri && npm run build && electron-builder --win portable --x64 && node scripts/release-notices.mjs",
+    "serve": "node scripts/serve.mjs",
+    "verify:mikiri": "node scripts/verify-runtime.mjs",
+    "smoke:mikiri": "node scripts/smoke-mikiri.mjs"
   },
   "keywords": [],
   "author": "Riichi Studio",
@@ -33,6 +35,9 @@
     "appId": "studio.riichi.desktop",
     "productName": "Riichi Studio",
     "asar": true,
+    "asarUnpack": [
+      "dist/mikiri/**"
+    ],
     "directories": {
       "output": "release"
     },
@@ -57,7 +62,17 @@
     "portable": {
       "artifactName": "RiichiStudio.exe"
     },
-    "npmRebuild": false
+    "npmRebuild": false,
+    "extraResources": [
+      {
+        "from": "mikiri-runtime",
+        "to": "mikiri-runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "afterPack": "scripts/verify-packed.cjs"
   },
   "engines": {
     "node": ">=22"

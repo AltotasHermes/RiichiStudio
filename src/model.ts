@@ -1,11 +1,12 @@
+import type {MikiriProfiles} from './mikiri-profiles';
 import {t,windName} from './i18n';
 import M from '@kobalab/majiang-core';
 export type Reply = {dapai?: string; hule?: string; fulou?: string; gang?: string; daopai?: string};
-export interface Settings { name: string; length: 'east'|'south'; aka: boolean; kuitan: boolean; speed: number; seed: string; }
-export const defaults: Settings = {name:'You',length:'south',aka:true,kuitan:true,speed:480,seed:''};
+export interface Settings { name: string; length: 'east'|'south'; aka: boolean; kuitan: boolean; speed: number; seed: string; aiEngine?: 'kobalab'|'mikiri'; mikiriProfiles?: MikiriProfiles; }
+export const defaults: Settings = {name:'You',length:'south',aka:true,kuitan:true,speed:480,seed:'',aiEngine:'kobalab'};
 export const winds = ['East','South','West','North'];
 export const names = ['You','Sora','Ren','Aki'];
-export const VERSION = '1.0.18';
+export const VERSION = '1.1.0';
 export const RULES_URL = 'https://tenhou.net/man/';
 export function rules(s: Settings = defaults) {
  return M.rule({'場数':s.length === 'east' ? 1 : 2,'延長戦方式':2,'ダブル役満あり':false,
@@ -52,7 +53,12 @@ export function snapshot(model:any, event:any={}, reveal=false):State {
    melds:h?._fulou?.slice()??[],river:model.he[l]?._pai?.slice()??[],riichi:!!h?.lizhi};})};
 }
 export interface Choice {id:string;kind:'discard'|'riichi'|'chi'|'pon'|'kan'|'ron'|'tsumo'|'pass'|'abort'|'continue';label:string;reply:Reply;tile?:string;meld?:string;}
-export interface Prompt {id:number;kind:'discard'|'call'|'result'|'end';choices:Choice[];analysis?:Candidate[];result?:any;}
+export interface Prompt {id:number;kind:'discard'|'call'|'result'|'end';choices:Choice[];analysis?:Candidate[];result?:any;automatic?:true;}
+// The Game already filtered legal actions. Only a sole exact drawn-tile
+// discard while riichi is active can be automated, even after rinshan.
+export function isAutomaticRiichiDiscard(riichi:boolean,drawn:string,choices:ReadonlyArray<Omit<Choice,'id'>>):boolean {
+ return riichi&&/^(?:[mps][0-9]|z[1-7])$/.test(drawn)&&choices.length===1&&choices[0].kind==='discard'&&choices[0].tile===drawn+'_'&&choices[0].reply.dapai===drawn+'_';
+}
 export interface Candidate {discard:string;shanten:number;ukeire:number;improves:{tile:string;unseen:number}[];safeAgainst:string[];}
 function norm(p:string) {return p.slice(0,2).replace('0','5');}
 export function analyze(hand:any,model:any,ownWind:number,legal:string[]):Candidate[] {
@@ -84,7 +90,8 @@ export function replayState(replay:Replay,index:number,reveal:boolean):State {
  }
  return snapshot(b,event,reveal);
 }
-export interface Replay {format:'riichi-studio-replay';version:1;appVersion:string;createdAt:string;title:string;players:string[];qijia:number;settings:Settings;rules:any;status:'in-progress'|'complete';events:any[];decisions:any[];walls:string[][];paipu:any;legend:any;}
+export interface EngineDiagnostics {profile:string;queries:number;preferred:number;forced:number;legalAlternative:number;noAction:number;advisorQueries?:number;}
+export interface Replay {format:'riichi-studio-replay';version:1;appVersion:string;matchId?:string;createdAt:string;title:string;players:string[];qijia:number;settings:Settings;rules:any;status:'in-progress'|'complete';events:any[];decisions:any[];walls:string[][];paipu:any;legend:any;engineDiagnostics?:EngineDiagnostics;}
 export function validateReplay(value:any):Replay {
  if(!value||value.format!=='riichi-studio-replay'||value.version!==1)throw Error(t('This is not a Riichi Studio replay v1.'));
  if(!Array.isArray(value.events)||!value.events.length||value.events.length>20000||!value.events[0].qipai)throw Error(t('The replay event stream is invalid.'));

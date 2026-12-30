@@ -12,3 +12,6 @@ await cp('public','dist',{recursive:true});
 await cp('LICENSE','dist/LICENSE');
 await cp('licenses','dist/licenses',{recursive:true});
 await cp('THIRD-PARTY-NOTICES.md','dist/THIRD-PARTY-NOTICES.txt');
+
+await mkdir('dist/mikiri',{recursive:true});
+for(const file of ['mikiri_probe.py','mikiri_service.py'])await cp('tools/mikiri/'+file,'dist/mikiri/'+file);
